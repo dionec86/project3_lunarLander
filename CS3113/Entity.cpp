@@ -26,8 +26,8 @@ Entity::Entity(Vector2 position, Vector2 scale, const char *textureFilepath,
         mAcceleration {0.0f, 0.0f}, mMovement { 0.0f, 0.0f }, mScale {scale},
         mColliderDimensions {scale}, mTexture {LoadTexture(textureFilepath)},
         mTextureType {ATLAS}, mSpriteSheetDimensions {spriteSheetDimensions},
-        mAnimationAtlas {animationAtlas}, mDirection {RIGHT},
-        mAnimationIndices {animationAtlas.at(RIGHT)},
+        mAnimationAtlas {animationAtlas}, mDirection {UP},
+        mAnimationIndices {animationAtlas.at(DOWN)},
         mFrameSpeed {DEFAULT_FRAME_SPEED}, mAngle { 0.0f },
         mSpeed { DEFAULT_SPEED }, mEntityType {entityType} { }
 
@@ -103,6 +103,7 @@ bool Entity::isColliding(const Entity *other) const
 
 void Entity::animate(float deltaTime)
 {
+    printf("HWLLOOOOOO%d\n", mDirection);
     mAnimationIndices = mAnimationAtlas.at(mDirection);
 
     mAnimationTime += deltaTime;
@@ -247,7 +248,8 @@ void Entity::update(float deltaTime, Entity *player, Entity* abyss, const std::v
         // LERPER entities always animate; others only animate while grounded and moving
         bool shouldAnimate = (mAIType == LERPER) ||
                              (GetLength(mMovement) != 0 && mIsCollidingBottom);
-        if (shouldAnimate) animate(deltaTime);
+        printf("heufriheafueaw");
+        animate(deltaTime);
     }
 }
 
@@ -268,6 +270,7 @@ void Entity::update(float deltaTime)
                 mPosition.y = ORIGIN.y- NPC_Y_RANGE + mScale.y / 2;
                 moveDown();
             }
+            animate(deltaTime);
             break;
     }
 

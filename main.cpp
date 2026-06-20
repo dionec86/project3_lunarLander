@@ -23,12 +23,11 @@ I mainly used it for the following:
 struct GameState
 {
     Entity *lander;
+    Entity *flame;
     Entity* abyss;
     std::vector<Entity*> platforms;
     std::vector<Entity*> collidables;
     Entity* fuelTank;
-
-    // Entity *ghost;
 
     Music bgm;
     Sound jumpSound;
@@ -109,28 +108,6 @@ void initialise()
     gWinBgTexture = LoadTexture("assets/game/coffee.png");
     gLoseBgTexture = LoadTexture("assets/game/spill.png");
 
-
-    /*
-        ----------- PROTAGONIST -----------
-    */
-    // std::map<Direction, std::vector<int>> xochitlAnimationAtlas = {
-    //     {DOWN,  {  0,  1,  2,  3,  4,  5,  6,  7 }},
-    //     {LEFT,  {  8,  9, 10, 11, 12, 13, 14, 15 }},
-    //     {UP,    { 24, 25, 26, 27, 28, 29, 30, 31 }},
-    //     {RIGHT, { 40, 41, 42, 43, 44, 45, 46, 47 }},
-    // };
-
-    // Assets from @see https://sscary.itch.io/the-adventurer-female
-    // gState.xochitl = new Entity(
-    //     {ORIGIN.x - 300.0f, ORIGIN.y - 200.0f}, // position
-    //     {250.0f * sizeRatio, 250.0f},            // scale
-    //     "assets/game/walk.png",                  // texture file address
-    //     ATLAS,                                   // single image or atlas?
-    //     ATLAS_DIMENSIONS,                        // atlas dimensions
-    //     xochitlAnimationAtlas,                   // actual atlas
-    //     PLAYER                                   // entity type
-    // );
-
     /*
         ----------- LANDER (MUG) -----------
     */
@@ -141,6 +118,44 @@ void initialise()
         "assets/game/cup.png",                  // texture file address
         PLAYER                                   // entity type
     );
+
+    gState.lander->setColliderDimensions({
+        gState.lander->getScale().x,
+        gState.lander->getScale().y
+    });
+    gState.lander->setAcceleration({0.0f, ACCELERATION_OF_GRAVITY});
+
+    /*
+        ----------- FLAME -----------
+    */
+
+//     std::map<Direction, std::vector<int>> flameAtlas = { 
+//         {UP, {0, 1, 2, 3, 4, 5, 6, 7}},
+//         {DOWN, {0, 1, 2, 3, 4, 5, 6, 7}}
+//     };
+
+
+//     gState.collidables.push_back(new Entity(
+//             {ORIGIN.x - PLATFORM_RANGE + i * (2 * PLATFORM_RANGE / (NUMBER_OF_PLATFORMS - 1)), 
+//                                             ORIGIN.y + 250.0f - 50.0f * GetRandomValue(0,6)},         // position
+//             {30.0f, 30.0f}, // scale
+//             "assets/game/flySheet.png",                                                                 // texture file address
+//             ATLAS,
+//             { 1, 3 },
+//             flyAtlas,
+//             NPC                                                                                  // entity type
+//         ));
+
+//    float mugSizeRatio = 233.0f / 207.0f;
+//     gState.flame = new Entity(
+//         {gState.lander->get}, // position
+//         {IMAGE_SCALE * mugSizeRatio, IMAGE_SCALE},            // scale
+//         "assets/game/flame.png",                  // texture file address
+//         FLAME,
+//         { 1, 8 },
+//         flameAtlas,
+//         FLAME                                   // entity type
+//     );
 
     gState.lander->setColliderDimensions({
         gState.lander->getScale().x,
@@ -176,76 +191,33 @@ void initialise()
     }
 
     /*
-        ----------- GHOST -----------
-    */
-    // std::map<Direction, std::vector<int>> ghostAnimationAtlas = {
-    //     {LEFT,  { 1, 9, 17, 25 }},
-    //     {RIGHT, { 0, 8, 16, 24 }},
-    // };
-
-    // // @see dyru.itch.io/pixel-ghost-template
-    // gState.ghost = new Entity(
-    //     {ORIGIN.x + 300.0f, ORIGIN.y - 200.0f}, // position
-    //     {100.0f, 100.0f},                        // scale
-    //     "assets/game/gosth.png",                 // texture file address
-    //     ATLAS,                                   // single image or atlas?`
-    //     ATLAS_DIMENSIONS,                        // atlas dimensions
-    //     ghostAnimationAtlas,                     // actual atlas
-    //     NPC                                      // entity type
-    // );
-
-    // gState.ghost->setAIType(LERPER);
-    // gState.ghost->setAIState(IDLE);
-    // gState.ghost->setLerpFactor(2.0f);
-
-    // // TODO: Call setLerpFactor() on the ghost once you have added that setter.
-    // //       Try a value of 2.0f to start, then experiment!
-
-    // gState.ghost->setColliderDimensions({
-    //     gState.ghost->getScale().x / 2.0f,
-    //     gState.ghost->getScale().y
-    // });
-
-    // // No gravity — this ghost floats freely through the air.
-    // // This lets the lerp interpolation work across both axes, which makes
-    // // the smooth-following effect much more visible.
-    // gState.ghost->setDirection(LEFT);
-    // gState.ghost->render(); // prime the animation atlas before the first frame
-
-    /*
         ----------- COLLIDABLES (FLIES) -----------
     */
 
-    float collidableDistance = PLATFORM_RANGE * 2 / (NUMBER_OF_COLLIDABLES - 1);
+    std::map<Direction, std::vector<int>> flyAtlas = { 
+        {UP, {0, 1, 2}},
+        {DOWN, {0, 1, 2}}
+    };
+
     for (int i = 0; i < NUMBER_OF_COLLIDABLES; i++)
     {
         gState.collidables.push_back(new Entity(
-            {ORIGIN.x -PLATFORM_RANGE + i * collidableDistance + 
-                GetRandomValue(0, collidableDistance), 
-            ORIGIN.y + GetRandomValue(-HEIGHT_RANGE, HEIGHT_RANGE)},        // position
-            {30.0f, 30.0f},                                                                     // scale
-            "assets/game/fly.png",                                                           // texture file address
-            NPC                                                                            // entity type
+            {ORIGIN.x - PLATFORM_RANGE + i * (2 * PLATFORM_RANGE / (NUMBER_OF_PLATFORMS - 1)), 
+                                            ORIGIN.y + 250.0f - 50.0f * GetRandomValue(0,6)},         // position
+            {30.0f, 30.0f}, // scale
+            "assets/game/flySheet.png",                                                                 // texture file address
+            ATLAS,
+            { 1, 3 },
+            flyAtlas,
+            NPC                                                                                  // entity type
         ));
+
+
         gState.collidables[i]->setColliderDimensions({15.0f, 15.0f});
         gState.collidables[i]->setSpeed(GetRandomValue(10, 30));
         if (GetRandomValue(0, 1) == 0) gState.collidables[i]->moveUp();
         else  gState.collidables[i]->moveDown();
     }
-
-    // for (int i = 0; i < NUMBER_OF_COLLIDABLES; i++)
-    // {
-    //     gState.collidables.push_back(new Entity(
-    //         {ORIGIN.x - PLATFORM_RANGE + i * (2 * PLATFORM_RANGE / (NUMBER_OF_PLATFORMS - 1)), 
-    //                                         ORIGIN.y + 250.0f - 50.0f * GetRandomValue(0,6)},         // position
-    //         {30.0f, 30.0f}, // scale
-    //         "assets/game/saucer.png",                                                                 // texture file address
-    //         ATLAS,
-    //         ATLAS_DIMENSIONS,
-    //         flyAnimationAtlas,
-    //         PLATFORM                                                                                  // entity type
-    //     ));
-    // }
 
     /*
         ----------- FUEL -----------

@@ -7,7 +7,7 @@
 
 enum Direction    { LEFT, UP, RIGHT, DOWN              }; // For walking
 enum EntityStatus { ACTIVE, INACTIVE                   };
-enum EntityType   { PLAYER, PLATFORM, ABYSS, NPC, NONE };
+enum EntityType   { PLAYER, PLATFORM, ABYSS, NPC, FLAME, NONE };
 enum AIType       { WANDERER, FOLLOWER, LERPER         };
 enum AIState      { WALKING, IDLE, FOLLOWING           };
 enum FuelStatus   { STATIC, ACCELERATING, DEPLETED     };
